@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>우리 반 행복 허브</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --secondary-color: #f5f7fa;
+            --accent-color: #ffcc00;
+        }
+        body { font-family: 'Pretendard', sans-serif; background-color: #eef2f7; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        header { text-align: center; margin-bottom: 40px; border-bottom: 2px solid var(--secondary-color); padding-bottom: 20px; }
+        h1 { color: var(--primary-color); }
+        
+        section { margin-bottom: 50px; }
+        h2 { border-left: 5px solid var(--primary-color); padding-left: 10px; margin-bottom: 20px; }
+
+        /* 자리바꾸기 스타일 */
+        .seating-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; justify-content: center; margin-top: 20px; }
+        .seat { background: var(--secondary-color); border: 2px solid #ddd; padding: 15px; text-align: center; border-radius: 8px; font-weight: bold; min-height: 25px; transition: all 0.3s; }
+        .seat:nth-child(n+21) { background-color: #fff9db; } /* 마지막 줄 강조 */
+        .controls { text-align: center; margin-bottom: 20px; }
+        button { background: var(--primary-color); color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #357abd; }
+
+        /* 1인 1역 스타일 */
+        .duty-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .duty-table th, .duty-table td { border: 1px solid #eee; padding: 12px; text-align: center; }
+        .duty-table th { background: var(--primary-color); color: white; }
+
+        /* 노래 신청 스타일 */
+        .music-form { display: flex; gap: 10px; margin-bottom: 20px; }
+        input { padding: 10px; border: 1px solid #ddd; border-radius: 5px; flex: 1; }
+        .music-list { list-style: none; padding: 0; }
+        .music-item { background: #f9f9f9; padding: 10px; border-radius: 5px; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid var(--accent-color); }
+        .btn-done { background: #ff5e5e; font-size: 12px; padding: 5px 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🏫 우리 반 교실 허브</h1>
+        <p>오늘도 즐겁고 활기찬 하루 보냅시다!</p>
+    </header>
+
+    <!-- 1. 자리바꾸기 -->
+    <section id="seating">
+        <h2>🪑 무작위 자리바꾸기 (시험대형)</h2>
+        <div class="controls">
+            <p style="font-size: 0.9em; color: #666;">명단을 쉼표(,)로 구분해 입력하세요 (24명)</p>
+            <textarea id="studentNames" style="width:100%; height: 60px; margin-bottom: 10px;">학생1,학생2,학생3,학생4,학생5,학생6,학생7,학생8,학생9,학생10,학생11,학생12,학생13,학생14,학생15,학생16,학생17,학생18,학생19,학생20,학생21,학생22,학생23,학생24</textarea><br>
+            <button onclick="shuffleSeats()">자리 배치 시작!</button>
+        </div>
+        <div class="seating-grid" id="seatingGrid">
+            <!-- 자리가 여기에 생성됩니다 -->
+        </div>
+    </section>
+
+    <!-- 2. 1인 1역 -->
+    <section id="duty">
+        <h2>🧹 우리 반 1인 1역</h2>
+        <table class="duty-table">
+            <thead>
+                <tr>
+                    <th>역할</th>
+                    <th>학생 이름</th>
+                    <th>하는 일</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>칠판 도우미</td><td>김철수</td><td>수업 후 칠판 깨끗이 닦기</td></tr>
+                <tr><td>에너지 지킴이</td><td>이영희</td><td>점심시간 전등 끄기</td></tr>
+                <tr><td>우유 당번</td><td>박지민</td><td>우유 급식 배부 및 정리</td></tr>
+                <tr><td>식물 집사</td><td>최예나</td><td>교실 화분 물 주기</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- 3. 노래 신청 -->
+    <section id="music">
+        <h2>🎵 아침/점심 노래 신청서</h2>
+        <div class="music-form">
+            <input type="text" id="musicTitle" placeholder="노래 제목을 입력하세요">
+            <input type="text" id="musicArtist" placeholder="가수를 입력하세요">
+            <button onclick="addMusic()">신청하기</button>
+        </div>
+        <ul class="music-list" id="musicList">
+            <!-- 신청 곡이 여기에 추가됩니다 -->
+        </ul>
+    </section>
+</div>
+
+<script>
+    // 1. 자리 바꾸기 로직
+    function shuffleSeats() {
+        const input = document.getElementById('studentNames').value;
+        let students = input.split(',').map(s => s.trim()).filter(s => s !== "");
+        
+        if (students.length < 24) {
+            alert("24명의 이름을 정확히 입력해주세요.");
+            return;
+        }
+
+        // 무작위 섞기
+        for (let i = students.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [students[i], students[j]] = [students[j], students[i]];
+        }
+
+        const grid = document.getElementById('seatingGrid');
+        grid.innerHTML = '';
+
+        // 칠판 표시
+        const board = document.createElement('div');
+        board.style = "grid-column: 1 / span 5; background: #333; color: white; text-align: center; padding: 5px; margin-bottom: 20px; border-radius: 5px;";
+        board.innerText = "--- [ 칠 판 ] ---";
+        grid.appendChild(board);
+
+        students.forEach((name, index) => {
+            const seat = document.createElement('div');
+            seat.className = 'seat';
+            seat.innerText = (index + 1) + ". " + name;
+            grid.appendChild(seat);
+        });
+    }
+
+    // 3. 노래 신청 로직
+    function addMusic() {
+        const title = document.getElementById('musicTitle');
+        const artist = document.getElementById('musicArtist');
+        const list = document.getElementById('musicList');
+
+        if (title.value === "" || artist.value === "") {
+            alert("제목과 가수를 모두 입력해 주세요!");
+            return;
+        }
+
+        const li = document.createElement('li');
+        li.className = 'music-item';
+        li.innerHTML = `
+            <span><strong>${title.value}</strong> - ${artist.value}</span>
+            <button class="btn-done" onclick="this.parentElement.remove()">방송완료/삭제</button>
+        `;
+
+        list.appendChild(li);
+
+        // 입력창 초기화
+        title.value = "";
+        artist.value = "";
+    }
+
+    // 페이지 로드 시 초기 배치 실행
+    window.onload = shuffleSeats;
+</script>
+
+</body>
+</html>
